@@ -1826,7 +1826,7 @@ function nodeCardHTML(n) {
       '<div><dt>Ревизия конфигурации</dt><dd class="mono">' + (n.applied_revision ? esc(n.applied_revision) : '—') + '</dd></div>' +
       '<div><dt>Инбаунды / клиенты</dt><dd>' + fmtInt(n.inbounds) + ' / ' + fmtInt(n.clients) + '</dd></div>' +
     '</dl>' +
-    '<div class="cores-row"><span class="label">Ядра:</span>' + cores + '</div>' +
+    '<div class="cores-row"><span class="cores-label">Ядра:</span>' + cores + '</div>' +
     '<div class="node-card-foot">' +
       '<button type="button" class="btn btn-sm" data-action="node-inbounds" data-id="' + id + '">' + icon('inbounds') + 'Инбаунды</button>' +
       '<span class="spacer"></span>' +
