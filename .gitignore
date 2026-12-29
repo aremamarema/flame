@@ -1,0 +1,6 @@
+/bin/
+/data/
+/node-data/
+*.exe
+*.db
+*.log

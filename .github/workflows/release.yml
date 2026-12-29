@@ -1,0 +1,72 @@
+name: Release
+
+# Builds static Linux binaries for amd64/arm64 and publishes a GitHub Release
+# with the assets expected by install.sh:
+#   install.sh, flame-linux-amd64, flame-linux-arm64,
+#   flame-node-linux-amd64, flame-node-linux-arm64
+#
+# Usage:
+#   git tag v0.1.0 && git push origin v0.1.0
+# or run this workflow manually (creates a pre-release, so /releases/latest/
+# keeps pointing at the last tagged release).
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build Linux binaries
+        run: |
+          tag="${{ github.ref_name }}"
+          make release VERSION="${tag#v}" COMMIT="${GITHUB_SHA::7}"
+
+      - name: Collect release assets
+        run: |
+          mkdir -p release-assets
+          cp bin/flame-linux-amd64 bin/flame-linux-arm64 \
+             bin/flame-node-linux-amd64 bin/flame-node-linux-arm64 \
+             release-assets/
+          # Asset name must be exactly "install.sh" for
+          # https://github.com/<owner>/<repo>/releases/latest/download/install.sh
+          cp internal/web/dist/install.sh release-assets/install.sh
+          ls -l release-assets
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          extra=()
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            # Manual run: pre-release, never becomes "latest".
+            tag="v0.1.0-dev.${GITHUB_RUN_NUMBER}"
+            extra+=(--prerelease)
+          fi
+          gh release create "$tag" \
+            --target "${GITHUB_SHA}" \
+            --title "Flame ${tag}" \
+            --generate-notes \
+            "${extra[@]}" \
+            release-assets/flame-linux-amd64 \
+            release-assets/flame-linux-arm64 \
+            release-assets/flame-node-linux-amd64 \
+            release-assets/flame-node-linux-arm64 \
+            release-assets/install.sh

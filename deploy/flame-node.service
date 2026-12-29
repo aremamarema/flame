@@ -1,0 +1,16 @@
+[Unit]
+Description=Flame node agent (sing-box, WireGuard, SSTP, speed shaper)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/flame/node.env
+ExecStart=/usr/local/bin/flame-node
+Restart=always
+RestartSec=3
+LimitNOFILE=1048576
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
